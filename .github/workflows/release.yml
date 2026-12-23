@@ -23,14 +23,26 @@ jobs:
 
       - name: Build APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -oq "$z" -d src; fi
+          done
+          f=$(find . -name 'settings.gradle' -o -name 'settings.gradle.kts' | head -n 1)
+          if [ -z "$f" ]; then
+            echo "::error::settings.gradle not found"
+            find . -maxdepth 3 -not -path './.git*'
+            exit 1
+          fi
+          cd "$(dirname "$f")"
+          if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            bash gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Create Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ github.run_number }}" \
-            app/build/outputs/apk/debug/*.apk \
-            --title "Build ${{ github.run_number }}" \
-            --generate-notes
+          find . -name '*.apk' -path '*outputs/apk*' -exec \
+            gh release create "v${{ github.run_number }}" {} + \
+            --title "Build ${{ github.run_number }}" --generate-notes
