@@ -4,8 +4,8 @@ services:
     name: triflow-studio
     runtime: node
     plan: free
-    buildCommand: unzip -o "triflow-3-in-1-studio (1).zip" -d app && cd app && npm install --include=dev --legacy-peer-deps && npx vite build
-    startCommand: cd app && npx tsx server.ts
+    buildCommand: unzip -oq RDX.zip -d app && cd "$(dirname "$(find app -name package.json -not -path '*/node_modules/*' | head -n 1)")" && npm install --include=dev --legacy-peer-deps && npx vite build
+    startCommand: cd "$(dirname "$(find app -name package.json -not -path '*/node_modules/*' | head -n 1)")" && npx tsx server.ts
     envVars:
       - key: NODE_ENV
         value: production
