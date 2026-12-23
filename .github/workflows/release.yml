@@ -21,12 +21,14 @@ jobs:
           java-version: 21
       - name: Build APK
         run: |
-          unzip -oq "triflow-3-in-1-studio (1).zip" -d app
-          cd app
+          unzip -oq RDX.zip -d app
+          cd "$(dirname "$(find app -name package.json -not -path '*/node_modules/*' | head -n 1)")"
           npm install --include=dev --legacy-peer-deps
           npx vite build
           npm install --legacy-peer-deps @capacitor/core@8 @capacitor/android@8 @capacitor/cli@8
-          echo "{\"appId\":\"com.triflow.studio\",\"appName\":\"TriFlow Studio\",\"webDir\":\"dist\",\"server\":{\"url\":\"$SERVER_URL\"}}" > capacitor.config.json
+          rm -f capacitor.config.*
+          echo "{\"appId\":\"com.triflow.studio\",\"appName\":\"RDX\",\"webDir\":\"dist\",\"server\":{\"url\":\"$SERVER_URL\"}}" > capacitor.config.json
+          rm -rf android
           npx cap add android
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.CAMERA"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/></manifest>#' android/app/src/main/AndroidManifest.xml
           cd android
@@ -35,4 +37,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ github.run_number }}" app/android/app/build/outputs/apk/debug/app-debug.apk --title "Build ${{ github.run_number }}" --generate-notes
+          gh release create "v${{ github.run_number }}" "$(find app -name app-debug.apk | head -n 1)" --title "RDX Build ${{ github.run_number }}" --generate-notes
