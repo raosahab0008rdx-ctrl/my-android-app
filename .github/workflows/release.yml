@@ -1,3 +1,4 @@
+
 name: Build and Release APK
 on:
   push:
@@ -21,7 +22,7 @@ jobs:
           java-version: 21
       - name: Build APK
         run: |
-          unzip -oq RDX.zip -d app
+          unzip -oq rdx.zip -d app
           cd "$(dirname "$(find app -name package.json -not -path '*/node_modules/*' | head -n 1)")"
           npm install --include=dev --legacy-peer-deps
           npx vite build
